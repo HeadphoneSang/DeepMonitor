@@ -87,6 +87,16 @@ class DatabaseService {
     return _db.query('accounts', orderBy: 'id ASC');
   }
 
+  /// 更新账户姓名
+  Future<void> updateAccountName(int id, String name) async {
+    await _db.update(
+      'accounts',
+      {'name': name},
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
+
   /// 更新账户 API Key
   Future<void> updateAccountKey(int id, String name, String apiKey) async {
     await _db.update(

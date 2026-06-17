@@ -4,6 +4,7 @@ import '../config/constants.dart';
 import '../models/balance_model.dart';
 import '../services/api_service.dart';
 import '../services/database_service.dart';
+import '../widget_bridge/home_widget_bridge.dart';
 
 /// 余额查询状态管理
 class BalanceProvider extends ChangeNotifier {
@@ -15,7 +16,7 @@ class BalanceProvider extends ChangeNotifier {
   BalanceModel? _cachedBalance;
   bool _loading = false;
   String? _error;
-  int? _currentAccountId;
+  int? currentAccountId;
 
   BalanceProvider({ApiService? apiService, DatabaseService? dbService})
       : _apiService = apiService ?? ApiService(),
@@ -26,9 +27,6 @@ class BalanceProvider extends ChangeNotifier {
   bool get loading => _loading;
   String? get error => _error;
 
-  /// 设置当前账户 id（切换账户时调用）
-  set currentAccountId(int? id) => _currentAccountId = id;
-
   /// 查询余额（可选指定 apiKey，省略则从当前账户加载）
   Future<void> fetchBalance({String? apiKey, int? accountId}) async {
     if (apiKey == null || apiKey.isEmpty) {
@@ -36,7 +34,7 @@ class BalanceProvider extends ChangeNotifier {
       notifyListeners();
       return;
     }
-    _currentAccountId = accountId ?? _currentAccountId;
+    currentAccountId = accountId ?? currentAccountId;
 
     _loading = true;
     _error = null;
@@ -48,9 +46,12 @@ class BalanceProvider extends ChangeNotifier {
       _error = null;
 
       // 保存快照
-      if (_currentAccountId != null) {
-        await _dbService.saveBalanceSnapshot(_currentAccountId!, _balance!);
+      if (currentAccountId != null) {
+        await _dbService.saveBalanceSnapshot(currentAccountId!, _balance!);
       }
+
+      // 更新桌面小组件
+      unawaited(HomeWidgetBridge.updateBalance(_balance!));
     } on ApiException catch (e) {
       _error = e.userMessage;
       // 有缓存则保留上次数据
@@ -96,6 +97,15 @@ class BalanceProvider extends ChangeNotifier {
   void stopAutoRefresh() {
     _refreshTimer?.cancel();
     _refreshTimer = null;
+  }
+
+  /// 切换账户并立即刷新（停止旧定时器、加载新数据、启动新定时器）
+  void switchAccountAndRefresh({required String apiKey, required int accountId}) {
+    currentAccountId = accountId;
+    stopAutoRefresh();
+    loadCachedBalance(accountId);
+    fetchBalance(apiKey: apiKey, accountId: accountId);
+    startAutoRefresh(apiKey: apiKey, accountId: accountId);
   }
 
   @override

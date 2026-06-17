@@ -74,6 +74,23 @@ class AccountProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// 更新账户别名
+  Future<void> updateAccountName(int id, String newName) async {
+    final account = _accounts.firstWhere((a) => a.id == id);
+    final newAccount = AccountModel(
+      id: account.id,
+      name: newName,
+      apiKey: account.apiKey,
+      createdAt: account.createdAt,
+      lastCheckedAt: account.lastCheckedAt,
+    );
+    final index = _accounts.indexOf(account);
+    _accounts[index] = newAccount;
+    if (_currentAccount?.id == id) _currentAccount = newAccount;
+    await _dbService.updateAccountName(id, newName);
+    notifyListeners();
+  }
+
   /// 切换账号
   void switchAccount(AccountModel account) {
     _currentAccount = account;
