@@ -13,8 +13,8 @@ class HomeWidgetBridge {
   /// 更新桌面小组件余额数据显示
   static Future<void> updateBalance(BalanceModel balance) async {
     final totalBalance = balance.balanceInfos.isNotEmpty
-        ? '\￥${balance.balanceInfos.first.totalBalance}'
-        : '\￥0.00';
+        ? '￥${balance.balanceInfos.first.totalBalance}'
+        : '￥0.00';
 
     await HomeWidget.saveWidgetData<String>('total_balance', totalBalance);
     await HomeWidget.saveWidgetData<String>(
@@ -35,11 +35,13 @@ class HomeWidgetBridge {
     );
     await HomeWidget.saveWidgetData<String>('updated_at', _timeAgo());
 
-    await HomeWidget.updateWidget(androidName: _androidName);
+    await HomeWidget.updateWidget(qualifiedAndroidName: _androidName);
   }
 
   static String _timeAgo() {
     final now = DateTime.now();
-    return '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}';
+    final time =
+        '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}';
+    return '更新时间: $time';
   }
 }

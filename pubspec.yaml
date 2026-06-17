@@ -16,12 +16,23 @@ dependencies:
   path: ^1.8.0
   intl: ^0.19.0
   home_widget: ^0.9.0
+  workmanager: ^0.9.0
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
   sqflite_common_ffi: ^2.3.0
+  flutter_launcher_icons: ^0.13.1
+
 
 flutter:
   uses-material-design: true
+  
+flutter_launcher_icons:
+  android: "launcher_icon"
+  ios: true
+  image_path: "assets/icon.png"
+  # 如果想让 Android 支持 8.0+ 的自适应圆角图标（可选配置）：
+  # adaptive_icon_background: "#FFFFFF" # 或者是背景图片路径 "assets/icon_bg.png"
+  # adaptive_icon_foreground: "assets/icon_foreground.png"

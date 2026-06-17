@@ -4,6 +4,7 @@ import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.SharedPreferences
 import android.widget.RemoteViews
+import es.antonborri.home_widget.HomeWidgetBackgroundIntent
 import es.antonborri.home_widget.HomeWidgetProvider
 
 class DeepseekBalanceWidgetProvider : HomeWidgetProvider() {
@@ -17,6 +18,9 @@ class DeepseekBalanceWidgetProvider : HomeWidgetProvider() {
         val totalBalance = widgetData.getString("total_balance", "$0.00") ?: "$0.00"
         val isAvailable = widgetData.getString("is_available", "false") ?: "false"
         val updatedAt = widgetData.getString("updated_at", "") ?: ""
+
+        // 点击小组件 → 后台刷新余额（不打开 App）
+        val clickIntent = HomeWidgetBackgroundIntent.getBroadcast(context)
 
         for (appWidgetId in appWidgetIds) {
             val views = RemoteViews(
@@ -43,6 +47,9 @@ class DeepseekBalanceWidgetProvider : HomeWidgetProvider() {
             if (updatedAt.isNotEmpty()) {
                 views.setTextViewText(R.id.widget_updated, updatedAt)
             }
+
+            // 设置点击事件
+            views.setOnClickPendingIntent(R.id.widget_layout, clickIntent)
 
             appWidgetManager.updateAppWidget(appWidgetId, views)
         }

@@ -1,9 +1,12 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'config/constants.dart';
 import 'pages/home_page.dart';
 import 'providers/account_provider.dart';
 import 'providers/balance_provider.dart';
+import 'services/widget_background_service.dart';
+import 'widget_bridge/home_widget_bridge.dart';
 import 'widgets/api_key_dialog.dart';
 
 /// 应用根 Widget — 启动加载 + 主题配置
@@ -34,16 +37,23 @@ class _AppState extends State<App> {
     if (accountProvider.accounts.isEmpty) {
       setState(() => _step = _AppStep.noAccount);
     } else {
-      _startQuery(accountProvider.currentAccount!);
+      // 注册后台周期性刷新
+      await registerPeriodicRefresh();
+      await _startQuery(accountProvider.currentAccount!);
       setState(() => _step = _AppStep.ready);
     }
   }
 
-  void _startQuery(AccountModel account) {
+  Future<void> _startQuery(AccountModel account) async {
     final balanceProvider = context.read<BalanceProvider>();
     balanceProvider.currentAccountId = account.id;
     // 先显示缓存
-    balanceProvider.loadCachedBalance(account.id!);
+    await balanceProvider.loadCachedBalance(account.id!);
+    // 立即用缓存数据更新小组件（恢复可点击状态 + 清除「更新中...」）
+    final cached = balanceProvider.cachedBalance;
+    if (cached != null) {
+      unawaited(HomeWidgetBridge.updateBalance(cached));
+    }
     // 再查询最新
     balanceProvider.fetchBalance(
       apiKey: account.apiKey,
@@ -63,6 +73,7 @@ class _AppState extends State<App> {
       apiKey,
     );
     if (!mounted) return;
+    await registerPeriodicRefresh();
     _startQuery(accountProvider.currentAccount!);
     setState(() => _step = _AppStep.ready);
   }
