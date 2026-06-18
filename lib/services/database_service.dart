@@ -73,13 +73,23 @@ class DatabaseService {
 
   // ───── 账户 CRUD ─────
 
-  /// 添加账户，返回自增 id
+  /// 添加账户，返回自增 id（api_key 已迁移到 FlutterSecureStorage，不再明文存 SQLite）
   Future<int> saveAccount(String name, String apiKey) async {
     return _db.insert('accounts', {
       'name': name,
-      'api_key': apiKey,
+      'api_key': '', // 明文列留空，Key 实际存储在 FlutterSecureStorage
       'created_at': DateTime.now().toIso8601String(),
     });
+  }
+
+  /// 清空 api_key 列（迁移到 SecureStorage 后调用）
+  Future<void> clearApiKey(int id) async {
+    await _db.update(
+      'accounts',
+      {'api_key': ''},
+      where: 'id = ?',
+      whereArgs: [id],
+    );
   }
 
   /// 获取所有账户

@@ -55,10 +55,7 @@ class _AppState extends State<App> {
       unawaited(HomeWidgetBridge.updateBalance(cached));
     }
     // 再查询最新
-    balanceProvider.fetchBalance(
-      apiKey: account.apiKey,
-      accountId: account.id,
-    );
+    balanceProvider.fetchBalance(apiKey: account.apiKey, accountId: account.id);
     // 启动定时刷新
     balanceProvider.startAutoRefresh(
       apiKey: account.apiKey,
@@ -68,10 +65,7 @@ class _AppState extends State<App> {
 
   Future<void> _onApiKeySubmitted(String apiKey) async {
     final accountProvider = context.read<AccountProvider>();
-    await accountProvider.addAccount(
-      '默认账户',
-      apiKey,
-    );
+    await accountProvider.addAccount('默认账户', apiKey);
     if (!mounted) return;
     await registerPeriodicRefresh();
     _startQuery(accountProvider.currentAccount!);
@@ -129,10 +123,7 @@ class _LoadingScreen extends StatelessWidget {
           children: [
             const CircularProgressIndicator(),
             const SizedBox(height: AppConstants.spacingMd),
-            Text(
-              '加载中...',
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
+            Text('加载中...', style: Theme.of(context).textTheme.bodyMedium),
           ],
         ),
       ),
@@ -150,10 +141,7 @@ class _NoAccountScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('DeepSeek Monitor'),
-        centerTitle: true,
-      ),
+      appBar: AppBar(title: const Text('DeepSeek Monitor'), centerTitle: true),
       body: Center(
         child: Padding(
           padding: const EdgeInsets.all(AppConstants.spacingLg),

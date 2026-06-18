@@ -1,3 +1,4 @@
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:workmanager/workmanager.dart';
 import 'api_service.dart';
 import 'database_service.dart';
@@ -39,8 +40,10 @@ void _callbackDispatcher() {
 
       // 使用第一个账户（与桌面小组件一致）
       final account = accounts.first;
-      final apiKey = account['api_key'] as String;
       final accountId = account['id'] as int;
+      // api_key 已迁移到 FlutterSecureStorage
+      final secureStorage = FlutterSecureStorage();
+      final apiKey = await secureStorage.read(key: 'api_key_$accountId') ?? '';
 
       final apiService = ApiService();
       final balance = await apiService.fetchBalance(apiKey);

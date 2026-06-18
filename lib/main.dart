@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:provider/provider.dart';
 import 'app.dart';
 import 'models/balance_model.dart';
@@ -101,7 +102,9 @@ Future<void> widgetRefreshCallback(Uri? uri) async {
     if (accounts.isEmpty) return;
 
     final account = accounts.first;
-    final apiKey = account['api_key'] as String;
+    // api_key 已迁移到 FlutterSecureStorage
+    final secureStorage = FlutterSecureStorage();
+    final apiKey = await secureStorage.read(key: 'api_key_${account['id']}') ?? '';
     final accountId = account['id'] as int;
 
     final apiService = ApiService();

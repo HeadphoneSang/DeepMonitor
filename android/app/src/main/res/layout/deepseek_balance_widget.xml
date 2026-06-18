@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:padding="8dp"
+    android:padding="5dp"
     android:background="#22226c"
     android:gravity="center"
     android:clickable="true"
@@ -14,9 +14,9 @@
         android:id="@+id/widget_title"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="DeepSeek"
+        android:text="DeepSeek余额"
         android:textColor="#A6ADC8"
-        android:textSize="18sp" />
+        android:textSize="20sp" />
 
     <TextView
         android:id="@+id/widget_balance"
@@ -26,12 +26,12 @@
         android:textColor="#FFFFFF"
         android:textSize="22sp"
         android:textStyle="bold"
-        android:layout_marginTop="6dp" />
+        android:layout_marginTop="8dp" />
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
+        android:layout_marginTop="8dp"
         android:orientation="horizontal"
         android:gravity="center">
 
@@ -51,6 +51,13 @@
         android:text=""
         android:textSize="12sp"
         android:textColor="#6C7086"
-        android:layout_marginTop="6dp" />
-
+        android:layout_marginTop="8dp" />
+    <TextView
+        android:id="@+id/widget_hint"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="点此刷新"
+        android:textSize="12sp"
+        android:textColor="#a9c1e2"
+        android:layout_marginTop="4dp" />
 </LinearLayout>
